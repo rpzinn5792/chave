@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width,initial-scale=1.0,user-scalable=no">
+
+<title>Surpresa 💖</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    overflow:hidden;
+    background:
+    linear-gradient(rgba(255,255,255,.25),
+    rgba(255,255,255,.25)),
+    url("https://wallpapers.com/images/high/hello-kitty-background-yp199wkrmuh5e48d.webp");
+    background-size:cover;
+    background-position:center;
+    height:100vh;
+    touch-action:none;
+}
+
+#score{
+    position:absolute;
+    top:20px;
+    left:20px;
+    background:white;
+    padding:15px 20px;
+    border-radius:20px;
+    color:#ff4f87;
+    font-size:22px;
+    box-shadow:0 5px 20px rgba(0,0,0,.15);
+    z-index:100;
+}
+
+#kitty{
+    position:absolute;
+    width:100px;
+    bottom:25px;
+    left:50%;
+    transform:translateX(-50%);
+    pointer-events:none;
+}
+
+.heart{
+    position:absolute;
+    font-size:40px;
+    animation:fall linear forwards;
+}
+
+@keyframes fall{
+    from{
+        transform:translateY(-80px);
+    }
+    to{
+        transform:translateY(110vh);
+    }
+}
+
+#gift{
+    display:none;
+    position:absolute;
+    inset:0;
+    background:rgba(255,255,255,.9);
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    z-index:999;
+}
+
+#gift h1{
+    font-size:120px;
+    cursor:pointer;
+}
+
+#gift p{
+    color:#ff4f87;
+    font-size:28px;
+    margin-top:20px;
+}
+
+#proposal{
+    display:none;
+    position:absolute;
+    inset:0;
+    background:rgba(255,255,255,.95);
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    text-align:center;
+    padding:30px;
+    z-index:1000;
+}
+
+#proposal h2{
+    color:#ff4f87;
+    font-size:34px;
+    margin-bottom:30px;
+}
+
+.btn{
+    border:none;
+    background:#ff69b4;
+    color:white;
+    padding:18px 30px;
+    border-radius:30px;
+    font-size:22px;
+    margin:10px;
+    width:240px;
+}
+
+.btn:active{
+    transform:scale(.95);
+}
+
+#final{
+    display:none;
+    color:#ff4f87;
+    text-align:center;
+}
+
+#final h1{
+    font-size:40px;
+    margin-bottom:20px;
+}
+
+#final p{
+    font-size:24px;
+}
+</style>
+</head>
+<body>
+
+<div id="score">
+💖 Pontos: 0/15
+</div>
+
+<img
+id="kitty"
+src="https://static.wikia.nocookie.net/hellokitty/images/5/52/Sanrio_Characters_Hello_Kitty_Image026.png/revision/latest?cb=20250110105831">
+
+<div id="gift">
+    <h1 id="giftBox">🎁</h1>
+    <p>Você encontrou uma surpresa!</p>
+</div>
+
+<div id="proposal">
+
+    <div id="question">
+
+        <h2>
+            Você aceita se casar comigo? 💖
+        </h2>
+
+        <button class="btn">
+            💕 Sim
+        </button>
+
+        <button class="btn">
+            💕 Claro
+        </button>
+
+        <button class="btn">
+            💕 Com certeza
+        </button>
+
+    </div>
+
+    <div id="final">
+        <h1>💖 Ebaaa! 💖</h1>
+        <p>
+            Agora somos casados para sempre! 🥰🌸
+        </p>
+    </div>
+
+</div>
+
+<script>
+let score = 0;
+
+const scoreEl =
+document.getElementById("score");
+
+const kitty =
+document.getElementById("kitty");
+
+const gift =
+document.getElementById("gift");
+
+function moveKitty(x){
+
+    let pos =
+    x - kitty.offsetWidth/2;
+
+    if(pos < 0)
+        pos = 0;
+
+    if(
+        pos >
+        window.innerWidth -
+        kitty.offsetWidth
+    ){
+        pos =
+        window.innerWidth -
+        kitty.offsetWidth;
+    }
+
+    kitty.style.left =
+    pos + "px";
+}
+
+document.addEventListener(
+"touchmove",
+e=>{
+    moveKitty(
+        e.touches[0].clientX
+    );
+});
+
+document.addEventListener(
+"mousemove",
+e=>{
+    moveKitty(
+        e.clientX
+    );
+});
+
+function spawnHeart(){
+
+    if(score >= 15)
+        return;
+
+    const heart =
+    document.createElement("div");
+
+    heart.className =
+    "heart";
+
+    heart.innerHTML =
+    ["💖","💕","💗","💝"][
+        Math.floor(
+            Math.random()*4
+        )
+    ];
+
+    heart.style.left =
+    Math.random() *
+    (window.innerWidth-40)
+    + "px";
+
+    heart.style.animationDuration =
+    (2 + Math.random()*2)
+    + "s";
+
+    document.body.appendChild(
+        heart
+    );
+
+    const loop =
+    setInterval(()=>{
+
+        const a =
+        heart.getBoundingClientRect();
+
+        const b =
+        kitty.getBoundingClientRect();
+
+        if(
+            a.left < b.right &&
+            a.right > b.left &&
+            a.top < b.bottom &&
+            a.bottom > b.top
+        ){
+
+            score++;
+
+            scoreEl.innerHTML =
+            `💖 Pontos: ${score}/15`;
+
+            heart.remove();
+            clearInterval(loop);
+
+            if(score >= 15){
+
+                setTimeout(()=>{
+                    gift.style.display =
+                    "flex";
+                },700);
+            }
+        }
+
+        if(
+            a.top >
+            window.innerHeight
+        ){
+            heart.remove();
+            clearInterval(loop);
+        }
+
+    },20);
+}
+
+setInterval(
+spawnHeart,
+700
+);
+
+document
+.getElementById(
+"giftBox"
+)
+.onclick = ()=>{
+
+    gift.style.display =
+    "none";
+
+    document
+    .getElementById(
+    "proposal"
+    )
+    .style.display =
+    "flex";
+};
+
+document
+.querySelectorAll(
+".btn"
+)
+.forEach(btn=>{
+
+    btn.onclick = ()=>{
+
+        document
+        .getElementById(
+        "question"
+        )
+        .style.display =
+        "none";
+
+        document
+        .getElementById(
+        "final"
+        )
+        .style.display =
+        "block";
+    };
+});
+</script>
+
+</body>
+</html>
